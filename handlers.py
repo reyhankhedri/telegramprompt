@@ -10,6 +10,8 @@ from prompt_engine import create_prompt
 
 logger = logging.getLogger(__name__)
 
+PROMPT_PREFIX = "📝 پرامپت پیشنهادی:"
+
 HELP_TEXT = (
     "👋 به ربات ساخت پرامپت خوش آمدی.\n\n"
     "توضیح بده چه می‌خواهی:\n"
@@ -23,7 +25,6 @@ HELP_TEXT = (
 
 
 async def start(update: Update, context: CallbackContext):
-    context.user_data.clear()
     await update.message.reply_text(HELP_TEXT)
 
 
@@ -41,10 +42,9 @@ async def non_text(update: Update, context: CallbackContext):
 
 async def receive_message(update: Update, context: CallbackContext):
     professional_prompt = create_prompt(update.message.text)
-    context.user_data["final_prompt"] = professional_prompt
 
     await update.message.reply_text(
-        f"📝 پرامپت پیشنهادی:\n\n{professional_prompt}",
+        f"{PROMPT_PREFIX}\n\n{professional_prompt}",
         reply_markup=prompt_keyboard(),
     )
 
@@ -54,17 +54,19 @@ async def prompt_button(update: Update, context: CallbackContext):
     await query.answer()
 
     if query.data == "edit":
-        await query.edit_message_text("✏️ لطفاً درخواست جدیدت را بفرست.")
+        await query.edit_message_text("✏️ لطفاً درخواستت جدید را بفرست.")
         return
 
     if query.data != "approve":
         return
 
-    professional_prompt = context.user_data.get("final_prompt")
-    if not professional_prompt:
+    # The prompt is kept in the bot message itself, so no storage is needed.
+    message_text = (query.message.text or "") if query.message else ""
+    if not message_text.startswith(PROMPT_PREFIX):
         await query.edit_message_text("⚠️ پرامپتی پیدا نشد. /start را بزن.")
         return
 
+    professional_prompt = message_text[len(PROMPT_PREFIX):].strip()
     await query.edit_message_text("⏳ در حال ترجمه پرامپت به انگلیسی...")
 
     try:

@@ -20,12 +20,7 @@ from handlers import (
 )
 
 
-def main():
-    logging.basicConfig(
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        level=logging.INFO,
-    )
-
+def build_application() -> Application:
     app = Application.builder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
@@ -36,6 +31,16 @@ def main():
     app.add_handler(MessageHandler(~filters.COMMAND, non_text))
     app.add_error_handler(on_error)
 
+    return app
+
+
+def main():
+    logging.basicConfig(
+        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        level=logging.INFO,
+    )
+
+    app = build_application()
     print("🤖 ربات با موفقیت روشن شد!")
     app.run_polling()
 

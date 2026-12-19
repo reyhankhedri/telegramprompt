@@ -1,0 +1,6 @@
+python-telegram-bot==22.8
+apscheduler==3.10.4
+python-dotenv==1.2.2
+deep-translator==1.11.4
+google-genai==2.10.0
+openai==2.44.0

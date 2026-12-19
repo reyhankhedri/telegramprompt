@@ -32,7 +32,7 @@ curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
   -d "secret_token=<WEBHOOK_SECRET>"
 ```
 
-The webhook handler is `api/webhook.py`. It needs no storage: the prompt is kept inside the bot message.
+The webhook handler is `api/webhook.py`. It answers Telegram at once and runs translation after the response with Vercel `waitUntil`. It needs no storage: the prompt is kept inside the bot message. `vercel.json` allows up to 60 seconds per request.
 
 ## Deploy on Render (paid Background Worker)
 
